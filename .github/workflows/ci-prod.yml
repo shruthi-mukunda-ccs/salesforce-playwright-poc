@@ -1,50 +1,35 @@
-name: CI
+name: CI – Production
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      env:
-        description: Target environment (qa, sbox, prod)
-        default: qa
-        required: true
 
 env:
-  TEST_ENV: ${{ inputs.env || 'qa' }}
+  TEST_ENV: prod
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
       - run: npm ci
-
+      - name: Install git-crypt
+        run: sudo apt-get update && sudo apt-get install -y git-crypt
       - name: Decrypt secrets
         run: |
           echo "${{ secrets.GIT_CRYPT_KEY }}" | base64 -d > git-crypt-key
           git-crypt unlock git-crypt-key
-        env:
-          GIT_CRYPT_KEY: ${{ secrets.GIT_CRYPT_KEY }}
-
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-
-      - name: Run tests
-        run: npm test
-
+      - name: Run tests (${{ env.TEST_ENV }})
+        run: npm run test:${{ env.TEST_ENV }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: test-results
+          name: test-results-${{ env.TEST_ENV }}
           path: |
             playwright-report/
             test-results/
