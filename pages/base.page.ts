@@ -77,9 +77,24 @@ export class BasePage {
   async openApp(appName: string): Promise<void> {
     await this.page.getByRole('button', { name: 'App Launcher' }).click();
     await this.page.getByPlaceholder('Search apps and items...').fill(appName);
-    await this.page.getByRole('option', { name: appName, exact: true }).click();
+    await this.selectAppLauncherResult(appName);
     await this.waitForLightningLoad();
     await expect(this.page.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 30000 });
+  }
+
+  /**
+   * Clicks the App Launcher search result. Lightning renders results as
+   * role=option in some releases and as plain links in others, so fall back
+   * to the link when no option appears. Accepts a target page because the
+   * login-as-user flow drives a second browser page.
+   */
+  protected async selectAppLauncherResult(appName: string, target: Page = this.page): Promise<void> {
+    const option = target.getByRole('option', { name: appName, exact: true }).first();
+    try {
+      await option.click({ timeout: 15000 });
+    } catch {
+      await target.getByRole('link', { name: appName, exact: true }).first().click();
+    }
   }
 
   /** Uses the global search bar at the top of Lightning. */
