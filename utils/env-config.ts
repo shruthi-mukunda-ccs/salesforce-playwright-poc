@@ -48,7 +48,7 @@ export const config = {
   username: required('SF_USERNAME'),
   password: required('SF_PASSWORD'),
   securityToken: process.env.SF_SECURITY_TOKEN || '',
-  apiVersion: process.env.SF_API_VERSION || 'v60.0',
+  apiVersion: process.env.SF_API_VERSION || 'v62.0',
   clientId: process.env.SF_CLIENT_ID || '',
   clientSecret: process.env.SF_CLIENT_SECRET || '',
   loginUrl: process.env.SF_LOGIN_URL || normalizeBaseUrl(process.env.SF_BASE_URL || required('SF_BASE_URL')),
