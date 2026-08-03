@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures/authenticated';
 import { LeadPage } from '../../pages/lead.page';
 import { buildTestLead } from '../../fixtures/test-data/lead-factory';
 import { getSalesforceSession, deleteRecord, runSoqlQuery } from '../../utils/salesforce-api';

@@ -1,5 +1,6 @@
 import { Page, Locator, FrameLocator } from '@playwright/test';
 import { getSalesforceSession } from '../utils/salesforce-api';
+import { expect } from '@fixtures/authenticated';
 
 /**
  * Shared helpers for interacting with Salesforce Lightning Experience.
@@ -78,6 +79,7 @@ export class BasePage {
     await this.page.getByPlaceholder('Search apps and items...').fill(appName);
     await this.page.getByRole('option', { name: appName, exact: true }).click();
     await this.waitForLightningLoad();
+    await expect(this.page.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 30000 });
   }
 
   /** Uses the global search bar at the top of Lightning. */

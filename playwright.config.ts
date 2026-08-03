@@ -19,33 +19,24 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'on',
     screenshot: 'only-on-failure',
-    actionTimeout: 15_000, // Lightning components can be slow to become interactive
-    navigationTimeout: 30_000,
+    actionTimeout: 30_000, // Lightning components can be slow to become interactive
+    navigationTimeout: 60_000,
     launchOptions: {
       args: ['--disable-features=OptimizationGuide', '--disable-background-networking'],
     },
   },
 
   projects: [
-    // Runs first: logs in once per environment and saves the session
-    {
-      name: 'setup',
-      testMatch: /auth\.setup\.ts/,
-      use: { ...devices['Desktop Chrome'] },
-    },
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        storageState: config.storageStatePath,
       },
-      dependencies: ['setup'],
     },
     // Add additional browser projects as needed, e.g.:
     // {
     //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'], storageState: config.storageStatePath },
-    //   dependencies: ['setup'],
+    //   use: { ...devices['Desktop Firefox'] },
     // },
   ],
 });

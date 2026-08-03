@@ -20,8 +20,8 @@ export class LeadPage extends BasePage {
 
   async openNewLeadModal(): Promise<void> {
     await this.button('New').click();
-    // Lightning modals animate in; wait for the header to be visible before typing
-    await this.page.getByRole('heading', { name: 'New Lead' }).waitFor({ state: 'visible' });
+    // Lightning modals animate in; wait for the modal header text to be visible before typing
+    await this.page.getByText('New Lead', { exact: true }).waitFor({ state: 'visible' });
   }
 
   async fillLeadForm(data: LeadData): Promise<void> {
