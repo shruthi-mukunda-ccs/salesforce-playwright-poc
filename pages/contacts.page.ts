@@ -19,7 +19,11 @@ export class ContactsPage extends BasePage {
 
   /** The New Contact form is served by the Koala Visualforce host inside an iframe. */
   private koalaFrame(): FrameLocator {
-    return this.page.frameLocator('iframe[class*="koalaHostFrame"]').first();
+    return this.page
+      .frameLocator(
+        'iframe[class*="koalaHostFrame"], iframe[src*="rv2koalahost" i]'
+      )
+      .first();
   }
 
   /** Opens the Contacts app and asserts the user lands on the Contacts page. */
@@ -50,20 +54,31 @@ export class ContactsPage extends BasePage {
     }
   }
 
+  /**
+   * Selects a salutation from the Koala combobox. Uses the dropdown's search
+   * box to filter (the option list is virtualized — only the visible window
+   * is in the DOM), then matches the filtered item by accessible name rather
+   * than a brittle `li[title=...]` attribute.
+   */
   async selectSalutation(salutation: string): Promise<void> {
-    const combobox = this.koalaFrame().locator('#Salutation .koala-combobox');
-    await combobox.locator('button.form-element').click();
-    await combobox.locator(`li[title="${salutation}"]`).click();
+    const frame = this.koalaFrame();
+    const combobox = frame.locator('#Salutation');
+    await combobox.locator('button').click();
+    await combobox.getByPlaceholder('Search options...').fill(salutation);
+    await combobox.getByRole('listitem', { name: salutation, exact: true }).click();
   }
 
   async selectOrganisation(name: string): Promise<void> {
     const frame = this.koalaFrame();
     await frame.locator('#AccountId input').fill(name);
-    const suggestion = frame
-      .locator('#AccountId div[role="listbox"] div.cursor-pointer', { hasText: name })
-      .first();
-    await suggestion.click();
-    await frame.locator('#AccountId div[role="listbox"]').waitFor({ state: 'hidden' });
+    const listbox = frame.locator('#AccountId [role="listbox"]');
+    const option = listbox.getByRole('option', { name, exact: true }).first();
+    if (await option.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await option.click();
+    } else {
+      await listbox.locator('> div', { hasText: name }).first().click();
+    }
+    await listbox.waitFor({ state: 'hidden' });
   }
 
   async save(): Promise<void> {

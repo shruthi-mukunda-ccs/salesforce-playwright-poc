@@ -73,7 +73,7 @@ export class LoginPage extends BasePage {
     const appSearchInput = setupPage.getByPlaceholder('Search apps and items...');
     await appSearchInput.waitFor({ state: 'visible', timeout: 15000 });
     await appSearchInput.fill(appName);
-    await setupPage.getByRole('option', { name: appName, exact: true }).click({ timeout: 30000 });
+    await this.selectAppLauncherResult(appName, setupPage);
     await expect(setupPage.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 30000 });
   }
 }
