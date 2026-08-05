@@ -16,6 +16,17 @@ test.describe('Customer contact creation', () => {
 
   let createdContactId: string | undefined;
 
+  test.beforeEach(async ({ page }) => {
+    const basePage = new BasePage(page);
+    await test.step('opens the authenticated Lightning home page', async () => {
+      await basePage.goToAuthenticatedPath('/lightning/page/home');
+
+      await expect(page).toHaveURL(/(lightning\/page\/home|\?ec=302)/, { timeout: 15000 });
+      await expect(page.getByText('Sandbox (ciQA)')).toBeVisible();
+      expect(basePage.sandboxNameFromUrl()).toBeTruthy();
+    });
+  });
+
   test.afterEach(async () => {
     const session = await getSoapSession();
     if (createdContactId) {
@@ -25,19 +36,9 @@ test.describe('Customer contact creation', () => {
   });
 
   test('Account manager creates customer contact @contacts', async ({ page }) => {
-    const basePage = new BasePage(page);
     const loginPage = new LoginPage(page);
     let setupPage: Page;
     let contactsPage: ContactsPage;
-
-    await test.step('opens the authenticated Lightning home page', async () => {
-      await basePage.goToAuthenticatedPath('/lightning/page/home');
-
-      await expect(page).toHaveURL(/(lightning\/page\/home|\?ec=302)/, { timeout: 15000 });
-      await expect(page.getByText('Sandbox (ciQA)')).toBeVisible();
-      const sandbox = basePage.sandboxNameFromUrl();
-      expect(sandbox).toBeTruthy();
-    });
 
     await test.step('logs in as the test account manager', async () => {
       setupPage = await loginPage.navigateToSetupHome();
@@ -64,15 +65,6 @@ test.describe('Customer contact creation', () => {
   test('Salesforce user creates customer contact @contacts1', async ({ page }) => {
     const basePage = new BasePage(page);
     let contactsPage: ContactsPage;
-
-    await test.step('opens the authenticated Lightning home page', async () => {
-      await basePage.goToAuthenticatedPath('/lightning/page/home');
-
-      await expect(page).toHaveURL(/(lightning\/page\/home|\?ec=302)/, { timeout: 15000 });
-      await expect(page.getByText('Sandbox (ciQA)')).toBeVisible();
-      const sandbox = basePage.sandboxNameFromUrl();
-      expect(sandbox).toBeTruthy();
-    });
 
     await test.step('Search for the contacts app and open it', async () => {
       await basePage.openApp('Contacts');
