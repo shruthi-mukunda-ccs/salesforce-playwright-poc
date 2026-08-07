@@ -15,10 +15,10 @@
     "install:browsers": "playwright install --with-deps chromium"
   },
   "devDependencies": {
-    "@playwright/test": "^1.47.0",
-    "@types/node": "^20.14.0",
-    "cross-env": "^7.0.3",
-    "dotenv": "^16.4.5",
-    "typescript": "^5.5.0"
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.1.2",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.4.2",
+    "typescript": "^7.0.2"
   }
 }
